@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>the breakup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-happy: linear-gradient(135deg, #ff75a0 0%, #fce38a 100%);
+            --bg-sad: radial-gradient(circle, #2a4365 0%, #1a202c 100%);
+            --input-bg: #1e0b36;
+            --btn-bg: #f25287;
+            --text-white: #ffffff;
+            --error-red: #ff4a4a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        body {
+            background: var(--bg-happy);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: background 0.8s ease-in-out;
+        }
+
+        body.mood-sad {
+            background: var(--bg-sad);
+        }
+        body.mood-sad h1 {
+            color: #90cdf4;
+            text-shadow: 0 0 10px rgba(144, 205, 244, 0.4);
+        }
+        body.mood-sad .subtitle {
+            color: #a0aec0;
+        }
+        body.mood-sad .response-box {
+            color: #63b3ed;
+        }
+        body.mood-sad .square {
+            background-color: #63b3ed;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 750px;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        h1 {
+            color: var(--text-white);
+            font-size: 1.8rem;
+            margin-bottom: 14px;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            transition: all 0.5s ease;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.55rem;
+            margin-bottom: 40px;
+            text-transform: lowercase;
+            letter-spacing: 0.2px;
+            transition: all 0.5s ease;
+        }
+
+        .search-wrapper {
+            display: flex;
+            border: 3px solid var(--text-white);
+            background-color: var(--input-bg);
+            width: 100%;
+            height: 64px;
+            box-shadow: 0px 8px 0px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-white);
+            font-size: 0.8rem;
+            padding: 0 20px;
+            text-transform: lowercase;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .ask-btn {
+            background-color: var(--btn-bg);
+            border: none;
+            border-left: 3px solid var(--text-white);
+            color: var(--text-white);
+            font-size: 0.65rem;
+            padding: 0 25px;
+            cursor: pointer;
+            transition: background-color 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ask-btn:active {
+            background-color: #d63e71;
+        }
+
+        /* 3 Pixel Squares Loading Dance CONTAINER */
+        .loader-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 30px;
+            height: 20px;
+        }
+
+        .square {
+            width: 12px;
+            height: 12px;
+            background-color: var(--input-bg);
+            animation: squareDance 0.6s infinite alternate;
+        }
+
+        .square:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .square:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes squareDance {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .response-box {
+            margin-top: 30px;
+            color: var(--error-red);
+            font-size: 0.55rem;
+            line-height: 2;
+            max-width: 100%;
+            text-align: center;
+            word-break: break-word;
+            white-space: pre-line;
+            text-transform: none;
+            letter-spacing: 0.2px;
+            transition: color 0.5s ease;
+        }
+
+        .butterfly {
+            position: absolute;
+            font-size: 14px;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1;
+            opacity: 0.85;
+            animation: flyAround 16s linear infinite;
+        }
+
+        @keyframes flyAround {
+            0% { transform: translate(0, 110vh) rotate(0deg); }
+            25% { transform: translate(15vw, 60vh) rotate(15deg); }
+            50% { transform: translate(-10vw, 30vh) rotate(-15deg); }
+            75% { transform: translate(20vw, 0vh) rotate(10deg); }
+            100% { transform: translate(0, -20vh) rotate(0deg); }
+        }
+
+        .decoration {
+            position: absolute;
+            bottom: 25%;
+            left: 15%;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.7rem;
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>the breakup</h1>
+        <div class="subtitle">ask your heart what it needs to know</div>
+
+        <div class="search-wrapper">
+            <input 
+                type="text" 
+                id="queryInput" 
+                class="search-input" 
+                placeholder="why doesn't it still hurt?" 
+                autocomplete="off"
+                maxlength="80"
+            >
+            <button id="askBtn" class="ask-btn">ask &gt;</button>
+        </div>
+
+        <div id="loader" class="loader-container">
+            <div class="square"></div>
+            <div class="square"></div>
+            <div class="square"></div>
+        </div>
+
+        <div id="responseDisplay" class="response-box"></div>
+    </div>
+
+    <div class="decoration">&lt;▮&gt;</div>
+
+    <script>
+        const database = {
+            sad: [
+                "[ERROR] User 'him' is no longer sharing their location or status with you.",
+                "Status: Active typing... ghosting... blocked.",
+                "Connection reset by peer. They didn't text back.",
+                "Error 403: Forbidden. You cannot access their thoughts anymore.",
+                "He read your message. No reply sent.",
+                "Data mismatch: You are still in love. They already logged off.",
+                "Error: You are checking your phone too often. They are not typing."
+            ],
+            happy: [
+                "System stable. Clear the cache and move on.",
+                "New update available: self_care.exe. Download now?",
+                "Query completed: Background processes optimized. Your future looks lighter.",
+                "Action successful: Deleting old attachments... processing freedom."
+            ]
+        };
+
+        const sadWords = ["miss", "him", "her", "them", "why", "sad", "cry", "hurt", "alone", "breakup", "broken", "wrong", "hurt?", ":("];
+        const happyWords = ["happy", "good", "ok", "smile", "fine", "new", "future", "better", ":)"];
+
+        const queryInput = document.getElementById('queryInput');
+        const askBtn = document.getElementById('askBtn');
+        const responseDisplay = document.getElementById('responseDisplay');
+        const loader = document.getElementById('loader');
+        const body = document.body;
+
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playPixelSound() {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(320 + Math.random() * 200, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.03, audioCtx.currentTime); 
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.04);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch(e) {}
+        }
+
+        function playSuccessSound() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                
+                const osc1 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                osc1.type = 'sine'; 
+                osc1.frequency.setValueAtTime(587.33, now);
+                gain1.gain.setValueAtTime(0.06, now);
+                gain1.gain.exponentialRampToValueAtTime(0.00001, now + 0.1);
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.1);
+
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(880.00, now + 0.08);
+                gain2.gain.setValueAtTime(0.06, now + 0.08);
+                gain2.gain.exponentialRampToValueAtTime(0.00001, now + 0.25);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start(now + 0.08);
+                osc2.stop(now + 0.25);
+            } catch(e) {}
+        }
+
+        function checkMood(text) {
+            let hasSad = sadWords.some(word => text.includes(word));
+            if (hasSad) {
+                body.className = "mood-sad";
+            } else {
+                body.className = ""; 
+            }
+        }
+
+        function handleSearch() {
+            const val = queryInput.value.trim().toLowerCase();
+            
+            if (!val) {
+                responseDisplay.innerText = "Error: Say something to the void.";
+                return;
+            }
+
+            // Hide old response & trigger the 3 jumping squares dance
+            responseDisplay.innerText = "";
+            loader.style.display = "flex";
+
+            setTimeout(() => {
+                // Hide dancing squares when answer arrives
+                loader.style.display = "none";
+
+                let chosenText = "";
+                let isSad = sadWords.some(word => val.includes(word));
+
+                if (isSad) {
+                    chosenText = getRandomElement(database.sad);
+                } else {
+                    chosenText = getRandomElement(database.happy);
+                }
+
+                responseDisplay.innerText = chosenText;
+                playSuccessSound();
+            }, 1200); // Gives the squares a brief moment to dance beautifully
+        }
+
+        function getRandomElement(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function spawnButterflies() {
+            const butterflyEmojis = ['🦋'];
+            for (let i = 0; i < 10; i++) {
+                const b = document.createElement('div');
+                b.className = 'butterfly';
+                b.innerText = butterflyEmojis[0];
+                b.style.left = Math.random() * 90 + 'vw';
+                b.style.animationDelay = (Math.random() * -20) + 's';
+                b.style.animationDuration = (12 + Math.random() * 10) + 's';
+                b.style.transform = `scale(${0.5 + Math.random() * 0.5})`;
+                document.body.appendChild(b);
+            }
+        }
+
+        queryInput.addEventListener('input', (e) => {
+            playPixelSound();
+            checkMood(e.target.value.toLowerCase());
+        });
+
+        askBtn.addEventListener('click', handleSearch);
+        queryInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        spawnButterflies();
+    </script>
+</body>
+</html>
